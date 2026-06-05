@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NestFinds Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #FAF7F2;
+      --warm-white: #FFFDF9;
+      --clay: #C4A882;
+      --deep-clay: #8B6D4F;
+      --forest: #3D5A3E;
+      --forest-light: #6B8F6C;
+      --charcoal: #2A2520;
+      --muted: #7A7068;
+      --border: rgba(196,168,130,0.3);
+      --danger: #C0392B;
+      --danger-light: #FFE5E5;
+      --radius: 10px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--charcoal);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 220px;
+      background: var(--charcoal);
+      min-height: 100vh;
+      padding: 24px 0;
+      position: fixed;
+      left: 0; top: 0; bottom: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-logo {
+      padding: 0 20px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 12px;
+    }
+
+    .logo-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 21px;
+      font-weight: 600;
+      color: white;
+    }
+
+    .logo-text span { color: var(--clay); }
+
+    .sidebar-logo small {
+      display: block;
+      font-size: 10px;
+      color: rgba(255,255,255,0.3);
+      margin-top: 2px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .sidebar-nav { list-style: none; flex: 1; }
+
+    .sidebar-nav li a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 20px;
+      color: rgba(255,255,255,0.5);
+      text-decoration: none;
+      font-size: 14px;
+      transition: all 0.2s;
+      border-left: 3px solid transparent;
+      cursor: pointer;
+    }
+
+    .sidebar-nav li a:hover { color: white; background: rgba(255,255,255,0.05); }
+
+    .sidebar-nav li.active a {
+      color: white;
+      border-left-color: var(--clay);
+      background: rgba(196,168,130,0.1);
+    }
+
+    .sidebar-bottom {
+      padding: 16px 20px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-bottom a {
+      font-size: 13px;
+      color: rgba(255,255,255,0.35);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sidebar-bottom a:hover { color: white; }
+
+    /* MAIN */
+    .main {
+      margin-left: 220px;
+      flex: 1;
+      padding: 32px;
+      min-height: 100vh;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .page-header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      font-weight: 600;
+    }
+
+    .page-header p { font-size: 14px; color: var(--muted); margin-top: 3px; }
+
+    /* STATS */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: var(--warm-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 30px;
+      font-weight: 500;
+      color: var(--charcoal);
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    /* CARD */
+    .card {
+      background: var(--warm-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    /* FORM */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--charcoal);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--charcoal);
+      background: var(--cream);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color: var(--clay); }
+
+    .form-group textarea { resize: vertical; min-height: 80px; }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      padding: 10px 20px;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary { background: var(--forest); color: white; }
+    .btn-primary:hover { background: var(--forest-light); }
+    .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--charcoal); }
+    .btn-secondary:hover { border-color: var(--clay); }
+    .btn-danger { background: var(--danger-light); color: var(--danger); border: none; }
+    .btn-danger:hover { background: #ffc8c8; }
+    .btn-sm { padding: 6px 13px; font-size: 12px; }
+
+    /* TABLE */
+    .products-table { width: 100%; border-collapse: collapse; }
+
+    .products-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--cream);
+    }
+
+    .products-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(196,168,130,0.12);
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    .products-table tr:last-child td { border-bottom: none; }
+    .products-table tr:hover td { background: rgba(196,168,130,0.04); }
+
+    .table-img {
+      width: 42px; height: 42px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #f0ebe4;
+    }
+
+    .cat-tag {
+      display: inline-block;
+      padding: 3px 9px;
+      background: rgba(196,168,130,0.15);
+      color: var(--deep-clay);
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .actions { display: flex; gap: 6px; }
+
+    /* FILTER BAR */
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .filter-bar input,
+    .filter-bar select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      background: var(--cream);
+      color: var(--charcoal);
+      outline: none;
+    }
+
+    .filter-bar input { flex: 1; }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(42,37,32,0.55);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--warm-white);
+      border-radius: 14px;
+      padding: 28px;
+      width: 90%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      margin-bottom: 20px;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--charcoal);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 999;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+
+    .toast.show { display: flex; animation: slideUp 0.25s ease; }
+    .toast.success { border-left: 3px solid #4CAF50; }
+    .toast.error { border-left: 3px solid var(--danger); }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-actions { display: flex; gap: 10px; margin-top: 4px; }
+
+    .empty-row td {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-text">Nest<span>Finds</span></div>
+    <small>Admin Panel</small>
+  </div>
+  <ul class="sidebar-nav">
+    <li id="nav-dashboard" class="active">
+      <a onclick="showPage('dashboard')">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+    </li>
+    <li id="nav-products">
+      <a onclick="showPage('products')">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        All Products
+      </a>
+    </li>
+    <li id="nav-add">
+      <a onclick="showPage('add')">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Add Product
+      </a>
+    </li>
+  </ul>
+  <div class="sidebar-bottom">
+    <a href="index.html">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+      View Store →
+    </a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard" class="page active">
+    <div class="page-header">
+      <div>
+        <h1>Dashboard</h1>
+        <p>Welcome back — here's your store at a glance.</p>
+      </div>
+    </div>
+    <div class="stats-row" id="statsRow"></div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Recent Products</div>
+        <button class="btn btn-primary btn-sm" onclick="showPage('add')">+ Add New</button>
+      </div>
+      <div id="recentList"></div>
+    </div>
+  </div>
+
+  <!-- ALL PRODUCTS -->
+  <div id="page-products" class="page">
+    <div class="page-header">
+      <div>
+        <h1>All Products</h1>
+        <p>Edit, delete or manage your affiliate listings</p>
+      </div>
+      <button class="btn btn-primary" onclick="showPage('add')">+ Add Product</button>
+    </div>
+    <div class="card">
+      <div class="filter-bar">
+        <input type="text" id="filterSearch" placeholder="Search by name…" oninput="renderTable()" />
+        <select id="filterCat" onchange="renderTable()">
+          <option value="">All Categories</option>
+          <option value="baby-kids">Baby &amp; Kids</option>
+          <option value="kitchen">Kitchen</option>
+          <option value="home-decor">Home Decor</option>
+          <option value="furniture">Furniture</option>
+          <option value="wellness">Wellness</option>
+          <option value="stationery">Stationery</option>
+          <option value="pets">Pets</option>
+        </select>
+      </div>
+      <table class="products-table">
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Badge</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ADD PRODUCT -->
+  <div id="page-add" class="page">
+    <div class="page-header">
+      <div>
+        <h1>Add Product</h1>
+        <p>Fill in the product details below</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Product Name *</label>
+          <input type="text" id="f-name" placeholder="e.g. Bamboo Cutting Board Set" />
+        </div>
+        <div class="form-group">
+          <label>Category *</label>
+          <select id="f-category">
+            <option value="">Select category…</option>
+            <option value="baby-kids">Baby &amp; Kids</option>
+            <option value="kitchen">Kitchen</option>
+            <option value="home-decor">Home Decor</option>
+            <option value="furniture">Furniture</option>
+            <option value="wellness">Wellness</option>
+            <option value="stationery">Stationery</option>
+            <option value="pets">Pets</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Display Price</label>
+          <input type="text" id="f-price" placeholder="e.g. ₹1,299" />
+        </div>
+        <div class="form-group full">
+          <label>Affiliate Link *</label>
+          <input type="url" id="f-link" placeholder="https://amzn.to/…" />
+        </div>
+        <div class="form-group full">
+          <label>Product Image URL</label>
+          <input type="url" id="f-image" placeholder="https://images.unsplash.com/…" />
+        </div>
+        <div class="form-group full">
+          <label>Description</label>
+          <textarea id="f-desc" placeholder="Short description (1–2 sentences)…"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Badge (optional)</label>
+          <select id="f-badge">
+            <option value="">No badge</option>
+            <option value="Bestseller">Bestseller</option>
+            <option value="New">New</option>
+            <option value="Hot Deal">Hot Deal</option>
+            <option value="Top Pick">Top Pick</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Visibility</label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="f-featured" />
+            Mark as featured
+          </label>
+        </div>
+        <div class="form-group full">
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="saveProduct()">Save Product</button>
+            <button class="btn btn-secondary" onclick="clearForm()">Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h2>Edit Product</h2>
+    <div class="form-grid">
+      <input type="hidden" id="edit-id" />
+      <div class="form-group full">
+        <label>Product Name</label>
+        <input type="text" id="edit-name" />
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="edit-category">
+          <option value="baby-kids">Baby &amp; Kids</option>
+          <option value="kitchen">Kitchen</option>
+          <option value="home-decor">Home Decor</option>
+          <option value="furniture">Furniture</option>
+          <option value="wellness">Wellness</option>
+          <option value="stationery">Stationery</option>
+          <option value="pets">Pets</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Price</label>
+        <input type="text" id="edit-price" />
+      </div>
+      <div class="form-group full">
+        <label>Affiliate Link</label>
+        <input type="url" id="edit-link" />
+      </div>
+      <div class="form-group full">
+        <label>Image URL</label>
+        <input type="url" id="edit-image" />
+      </div>
+      <div class="form-group full">
+        <label>Description</label>
+        <textarea id="edit-desc"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Badge</label>
+        <select id="edit-badge">
+          <option value="">No badge</option>
+          <option value="Bestseller">Bestseller</option>
+          <option value="New">New</option>
+          <option value="Hot Deal">Hot Deal</option>
+          <option value="Top Pick">Top Pick</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Visibility</label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="edit-featured" /> Featured
+        </label>
+      </div>
+      <div class="form-group full">
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="saveEdit()">Save Changes</button>
+          <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="toast-msg"></span></div>
+
+<!-- ============================================================
+     ALL JAVASCRIPT — fully self-contained, no external .js files
+     ============================================================ -->
+<script>
+  // ── DATA LAYER ──────────────────────────────────────────────
+  const DEFAULT_PRODUCTS = [
+    {
+      id: "1",
+      name: "Montessori Wooden Activity Cube",
+      category: "baby-kids",
+      price: "₹1,299",
+      description: "6-in-1 developmental toy for ages 1–3. Shapes, colors, and fine motor skills.",
+      image: "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?w=400&q=80",
+      affiliateLink: "https://example.com",
+      featured: true,
+      badge: "Bestseller"
+    },
+    {
+      id: "2",
+      name: "Cast Iron Skillet 10 inch",
+      category: "kitchen",
+      price: "₹2,499",
+      description: "Pre-seasoned, oven-safe cast iron. Perfect for searing, baking, and frying.",
+      image: "https://images.unsplash.com/photo-1585515320310-259814833e62?w=400&q=80",
+      affiliateLink: "https://example.com",
+      featured: true,
+      badge: "Top Pick"
+    },
+    {
+      id: "3",
+      name: "Macramé Wall Hanging",
+      category: "home-decor",
+      price: "₹899",
+      description: "Handcrafted bohemian wall art. Natural cotton rope, 45 cm wide.",
+      image: "https://images.unsplash.com/photo-1540991789773-9855cdcbcd54?w=400&q=80",
+      affiliateLink: "https://example.com",
+      featured: false,
+      badge: ""
+    }
+  ];
+
+  function getProducts() {
+    try {
+      const raw = localStorage.getItem('nestfinds_products');
+      return raw ? JSON.parse(raw) : DEFAULT_PRODUCTS;
+    } catch (e) {
+      return DEFAULT_PRODUCTS;
+    }
+  }
+
+  function saveProducts(list) {
+    try {
+      localStorage.setItem('nestfinds_products', JSON.stringify(list));
+    } catch (e) {
+      showToast('Could not save — localStorage unavailable.', 'error');
+    }
+  }
+
+  // Seed on first load
+  if (!localStorage.getItem('nestfinds_products')) {
+    saveProducts(DEFAULT_PRODUCTS);
+  }
+
+  // ── NAVIGATION ───────────────────────────────────────────────
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.sidebar-nav li').forEach(li => li.classList.remove('active'));
+
+    document.getElementById('page-' + name).classList.add('active');
+    const navEl = document.getElementById('nav-' + name);
+    if (navEl) navEl.classList.add('active');
+
+    if (name === 'dashboard') renderDashboard();
+    if (name === 'products')  renderTable();
+  }
+
+  // ── DASHBOARD ────────────────────────────────────────────────
+  function renderDashboard() {
+    const products = getProducts();
+    const cats = {};
+    products.forEach(p => { cats[p.category] = (cats[p.category] || 0) + 1; });
+
+    document.getElementById('statsRow').innerHTML = `
+      <div class="stat-card"><div class="stat-label">Total Products</div><div class="stat-value">${products.length}</div></div>
+      <div class="stat-card"><div class="stat-label">Categories</div><div class="stat-value">${Object.keys(cats).length}</div></div>
+      <div class="stat-card"><div class="stat-label">Featured</div><div class="stat-value">${products.filter(p => p.featured).length}</div></div>
+      <div class="stat-card"><div class="stat-label">With Badges</div><div class="stat-value">${products.filter(p => p.badge).length}</div></div>
+    `;
+
+    const recent = [...products].reverse().slice(0, 6);
+    document.getElementById('recentList').innerHTML = `
+      <table class="products-table">
+        <thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th></th></tr></thead>
+        <tbody>
+          ${recent.map(p => `
+            <tr>
+              <td><img class="table-img" src="${p.image || ''}" alt="${p.name}" onerror="this.style.background='#e8e0d8';this.src=''" /></td>
+              <td><strong>${p.name}</strong></td>
+              <td><span class="cat-tag">${p.category}</span></td>
+              <td>${p.price}</td>
+              <td><button class="btn btn-secondary btn-sm" onclick="openEdit('${p.id}')">Edit</button></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>`;
+  }
+
+  // ── PRODUCT TABLE ────────────────────────────────────────────
+  function renderTable() {
+    const search = (document.getElementById('filterSearch')?.value || '').toLowerCase();
+    const cat    = document.getElementById('filterCat')?.value || '';
+    const list   = getProducts().filter(p =>
+      (!cat    || p.category === cat) &&
+      (!search || p.name.toLowerCase().includes(search) || (p.description || '').toLowerCase().includes(search))
+    );
+
+    const body = document.getElementById('tableBody');
+    if (list.length === 0) {
+      body.innerHTML = '<tr class="empty-row"><td colspan="6">No products found.</td></tr>';
+      return;
+    }
+
+    body.innerHTML = list.map(p => `
+      <tr>
+        <td><img class="table-img" src="${p.image || ''}" alt="${p.name}" onerror="this.style.background='#e8e0d8';this.src=''" /></td>
+        <td><strong>${p.name}</strong></td>
+        <td><span class="cat-tag">${p.category}</span></td>
+        <td>${p.price}</td>
+        <td>${p.badge ? `<span class="cat-tag">${p.badge}</span>` : '—'}</td>
+        <td>
+          <div class="actions">
+            <button class="btn btn-secondary btn-sm" onclick="openEdit('${p.id}')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Delete</button>
+          </div>
+        </td>
+      </tr>`).join('');
+  }
+
+  // ── ADD PRODUCT ──────────────────────────────────────────────
+  function saveProduct() {
+    const name     = document.getElementById('f-name').value.trim();
+    const category = document.getElementById('f-category').value;
+    const link     = document.getElementById('f-link').value.trim();
+
+    if (!name)     { showToast('Product name is required.', 'error'); return; }
+    if (!category) { showToast('Please select a category.', 'error'); return; }
+    if (!link)     { showToast('Affiliate link is required.', 'error'); return; }
+
+    const products = getProducts();
+    products.push({
+      id:            Date.now().toString(),
+      name,
+      category,
+      price:         document.getElementById('f-price').value.trim() || 'See price',
+      affiliateLink: link,
+      image:         document.getElementById('f-image').value.trim(),
+      description:   document.getElementById('f-desc').value.trim(),
+      badge:         document.getElementById('f-badge').value,
+      featured:      document.getElementById('f-featured').checked
+    });
+
+    saveProducts(products);
+    showToast('✓ Product added!', 'success');
+    clearForm();
+  }
+
+  function clearForm() {
+    ['f-name','f-price','f-link','f-image','f-desc'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('f-category').value = '';
+    document.getElementById('f-badge').value     = '';
+    document.getElementById('f-featured').checked = false;
+  }
+
+  // ── EDIT PRODUCT ─────────────────────────────────────────────
+  function openEdit(id) {
+    const p = getProducts().find(x => x.id === id);
+    if (!p) return;
+
+    document.getElementById('edit-id').value       = p.id;
+    document.getElementById('edit-name').value     = p.name;
+    document.getElementById('edit-category').value = p.category;
+    document.getElementById('edit-price').value    = p.price;
+    document.getElementById('edit-link').value     = p.affiliateLink || '';
+    document.getElementById('edit-image').value    = p.image || '';
+    document.getElementById('edit-desc').value     = p.description || '';
+    document.getElementById('edit-badge').value    = p.badge || '';
+    document.getElementById('edit-featured').checked = !!p.featured;
+
+    document.getElementById('editModal').classList.add('open');
+  }
+
+  function saveEdit() {
+    const id = document.getElementById('edit-id').value;
+    const products = getProducts();
+    const idx = products.findIndex(p => p.id === id);
+    if (idx === -1) return;
+
+    products[idx] = {
+      ...products[idx],
+      name:          document.getElementById('edit-name').value.trim(),
+      category:      document.getElementById('edit-category').value,
+      price:         document.getElementById('edit-price').value.trim(),
+      affiliateLink: document.getElementById('edit-link').value.trim(),
+      image:         document.getElementById('edit-image').value.trim(),
+      description:   document.getElementById('edit-desc').value.trim(),
+      badge:         document.getElementById('edit-badge').value,
+      featured:      document.getElementById('edit-featured').checked
+    };
+
+    saveProducts(products);
+    closeModal();
+    renderTable();
+    showToast('✓ Changes saved!', 'success');
+  }
+
+  // ── DELETE ───────────────────────────────────────────────────
+  function deleteProduct(id) {
+    if (!confirm('Delete this product? This cannot be undone.')) return;
+    saveProducts(getProducts().filter(p => p.id !== id));
+    renderTable();
+    renderDashboard();
+    showToast('Product deleted.', 'success');
+  }
+
+  // ── MODAL ────────────────────────────────────────────────────
+  function closeModal() {
+    document.getElementById('editModal').classList.remove('open');
+  }
+
+  document.getElementById('editModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // ── TOAST ────────────────────────────────────────────────────
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    t.className = 'toast show ' + (type || 'success');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => { t.className = 'toast'; }, 3000);
+  }
+
+  // ── INIT ─────────────────────────────────────────────────────
+  renderDashboard();
+</script>
+
+</body>
+</html>
